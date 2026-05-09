@@ -5,7 +5,7 @@ import { BoltLogo } from "../components/Logo";
 export function Splash() {
   const { setStep } = useApp();
   useEffect(() => {
-    const t = setTimeout(() => setStep("onboarding"), 2000);
+    const t = setTimeout(() => setStep("language"), 2000);
     return () => clearTimeout(t);
   }, [setStep]);
 

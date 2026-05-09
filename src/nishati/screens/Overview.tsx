@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useApp } from "../store";
 import { TopBar } from "../components/TopBar";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { TrendingDown, TrendingUp } from "lucide-react";
+import { TrendingDown, TrendingUp, ChevronRight } from "lucide-react";
 
 const dataMap = {
   Day: Array.from({ length: 12 }, (_, i) => ({ x: `${i * 2}h`, v: 0.1 + Math.abs(Math.sin(i / 1.5)) * 0.6 + (i > 6 && i < 9 ? 0.4 : 0) })),
@@ -18,7 +18,11 @@ const summary = {
   Year: { total: 920, cost: 276000, peak: "December (98 kWh)", change: 8, up: true },
 };
 
-export function Overview({ onOpenSettings, onOpenProfile }: { onOpenSettings: () => void; onOpenProfile: () => void }) {
+export function Overview({ onOpenSettings, onOpenProfile, onDeviceSelect }: {
+  onOpenSettings: () => void;
+  onOpenProfile: () => void;
+  onDeviceSelect: (id: string) => void;
+}) {
   const { sensors, t } = useApp();
   const [period, setPeriod] = useState<keyof typeof dataMap>("Week");
   const data = dataMap[period];
@@ -99,15 +103,22 @@ export function Overview({ onOpenSettings, onOpenProfile }: { onOpenSettings: ()
             const pct = Math.round((d.watts / maxW) * 100);
             const color = d.status === "critical" ? "bg-destructive" : d.status === "high" ? "bg-warning" : d.status === "off" ? "bg-inactive" : "bg-success";
             return (
-              <div key={d.id} className="bg-card border border-border rounded-xl p-3">
+              <button
+                key={d.id}
+                onClick={() => onDeviceSelect(d.id)}
+                className="w-full bg-card border border-border rounded-xl p-3 text-left active:scale-[0.99] transition hover:border-primary/40"
+              >
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-medium">{d.name}</span>
-                  <span className="text-muted-foreground text-xs">{d.watts}W</span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-muted-foreground text-xs">{d.watts}W</span>
+                    <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
+                  </div>
                 </div>
                 <div className="mt-2 h-2 bg-muted rounded-full overflow-hidden">
                   <div className={`h-full ${color} rounded-full transition-all`} style={{ width: `${Math.max(4, pct)}%` }} />
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>

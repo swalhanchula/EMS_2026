@@ -6,6 +6,7 @@ export type Sensor = {
   name: string;
   type: string;
   watts: number;
+  prevWatts?: number;
   status: "normal" | "high" | "critical" | "off";
 };
 
@@ -21,6 +22,7 @@ export type Notification = {
 
 export type Step =
   | "splash"
+  | "language"
   | "onboarding"
   | "signup"
   | "signin"
@@ -97,7 +99,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setUser: (u) => setUserState((p) => ({ ...p, ...u })),
     sensors,
     addSensor: (s) => setSensors((p) => [...p, s]),
-    toggleSensor: (id) => setSensors((p) => p.map((s) => s.id === id ? { ...s, status: s.status === "off" ? "normal" : "off", watts: s.status === "off" ? 50 : 0 } : s)),
+    toggleSensor: (id) => setSensors((p) => p.map((s) => {
+      if (s.id !== id) return s;
+      if (s.status === "off") {
+        return { ...s, status: "normal", watts: s.prevWatts ?? 50, prevWatts: undefined };
+      }
+      return { ...s, status: "off", watts: 0, prevWatts: s.watts };
+    })),
     removeSensor: (id) => setSensors((p) => p.filter((s) => s.id !== id)),
     luku, setLuku,
     notifications: defaultNotifications,

@@ -1,6 +1,7 @@
 import { AppProvider, useApp } from "./store";
 import { Frame } from "./components/Frame";
 import { Splash } from "./screens/Splash";
+import { LanguageSelect } from "./screens/LanguageSelect";
 import { Onboarding } from "./screens/Onboarding";
 import { SignUp, SignIn } from "./screens/Auth";
 import { HubConnect } from "./screens/HubConnect";
@@ -13,6 +14,7 @@ function Router() {
   return (
     <Frame>
       {step === "splash" && <Splash />}
+      {step === "language" && <LanguageSelect />}
       {step === "onboarding" && <Onboarding />}
       {step === "signup" && <SignUp />}
       {step === "signin" && <SignIn />}
